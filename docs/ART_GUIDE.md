@@ -1,45 +1,142 @@
 # Bad Burger art guide
 
-The art comes from a game jam and nobody had time to make it fit together. This guide says what needs fixing and the sizes to aim for. You don't need to touch any code.
+Thanks for helping with the art! Bad Burger started as a game jam game, so its art was made fast by different people and never fit together. This guide explains the new look we want, the rules every sprite follows, and exactly what to draw.
 
-![Every sprite on the 32 pixel grid, drawn 4 times bigger](art/lineup.png)
+![All the current sprites on the 32 pixel grid, 4 times bigger](art/lineup.png)
 
-*Every sprite as the game draws it, on the 32x32 grid, shown 4 times bigger.*
+*The current art, drawn on the game grid and shown 4 times bigger. Almost all of it gets replaced.*
 
-## How the game draws art
+## The idea in one sentence
 
-- The kitchen is a grid of **32x32 cells**.
-- Blocks (ice, furnace, counter) are **32x40**. They stand on the bottom of their cell and the top 8 pixels reach into the cell above.
-- Burgers, chefs and fruit are drawn in the **middle of their cell**.
-- **One art pixel is always one game pixel.** The game scales the whole picture up by itself, so never scale art up or down in your editor. Draw it at the real size.
+You are a **burger** running around a kitchen, collecting **burger ingredients**, while **chefs** with tall white hats try to catch you. You freeze them with ice.
 
-## What to fix, most important first
+## The camera: 75 degrees
 
-1. **Fruit is too big.** Banana, cherry and grape are about as big as the burger, so pickups look as important as the player. Aim for about **20x20** visible pixels.
-2. **The lemon has double size pixels.** It was drawn with 2x2 pixels, so it looks chunkier than everything else and is bigger than a cell. Redraw it at normal pixels, the same size as the other fruit.
-3. **Chefs are smaller than the burger.** The chef is 18 pixels wide, the burger 30. The bad guys should look like a real threat: aim for about **26x28**, standing as tall as the burger.
-4. **The furnace is very busy.** Its red and black speckles fight with the red chefs for attention. Blocks are background, they should be calmer and lower in contrast than anything that moves.
-5. **Outlines differ.** The burger and chefs have dark outlines, the ice block a purple one, the fruit a mix. Pick one outline color for everything you can pick up or that moves.
+The camera is above the kitchen and tilted a little towards you, about 75 degrees. That gives a slightly 3D look:
 
-## Target sizes
+- You see the **top** of things almost completely.
+- You see a **thin strip of the front** of things: about a quarter of their height.
+- You do not see their back or sides.
 
-| Thing | File size | Visible part |
+In pixels, for a block one cell big (32 pixels):
+
+```
+  +--------------------+
+  |                    |
+  |   top: 32 x 32     |   <- seen from above, almost square
+  |                    |
+  +--------------------+
+  |  front: 32 x 8     |   <- thin strip, a bit darker
+  +--------------------+
+        32 x 40 in total
+```
+
+Characters are drawn the same way: you see their face and body from the front, plus a little of the top of their head and shoulders.
+
+## Rules for every sprite
+
+1. **Exact sizes.** Every sprite has a canvas size in this guide. Keep it, even if the drawing does not fill it all.
+2. **One art pixel is one game pixel.** Draw at the real size. Never scale your art up or down, the game does that.
+3. **No blur, no soft edges.** Turn off anti aliasing. Every pixel is either fully there or fully transparent. (The ice is the only thing that may be see through.)
+4. **The ground is at the bottom.** Things stand on the bottom edge of their canvas. Feet, table legs and block bottoms all touch the bottom rows. Tall things (chef hats!) reach up, that is fine.
+5. **Light comes from the top left.** Top left sides are lighter, bottom right sides darker. Use about three shades per material: light, base and shadow, plus a highlight pixel or two.
+6. **Outlines.** Characters and ingredients get a 1 pixel outline in the darkest color of the palette. Blocks and the floor do not need one.
+7. **One palette for everything.** Pick one small palette and use only its colors in every sprite. We suggest **Endesga 32** from [lospec.com](https://lospec.com/palette-list/endesga-32). This is what makes everything look like one game.
+8. **Side views face left.** Draw every side view looking left. The game flips it to make the right side.
+9. **Animations stay put.** All frames of an animation have the same canvas size, and the feet stay on the same spot, so the character does not wobble.
+10. **Shadows.** Characters and ingredients get a small flat dark oval under them, on the bottom rows, so they look like they stand on the floor.
+
+Free programs that are good for this: **LibreSprite**, **Piskel** (in the browser) or **Aseprite** if you have it.
+
+## What to draw
+
+### 1. The chefs (the enemies)
+
+Right now the enemies are pink pig monsters copied from another game. They become **chefs**: white jacket, a **tall white chef hat**, maybe a big mustache or a ladle. They should look a little scary but funny.
+
+There are two chefs:
+
+- **Chef**: the normal one, with a **red** scarf or apron.
+- **Head chef**: faster and smarter, shows up from level 5. Same body, but a **green** scarf and an even **taller hat**, so players spot him at once.
+
+| Animation | Frames | Canvas | Files |
+| --- | --- | --- | --- |
+| Walk towards camera | 8 | 32x40 | `chef/walk_down1.png` to `walk_down8.png` |
+| Walk away from camera | 8 | 32x40 | `chef/walk_up1.png` to `walk_up8.png` |
+| Walk to the left | 8 | 32x40 | `chef/walk_side1.png` to `walk_side8.png` |
+
+Do the same set for the head chef in a `head_chef` folder. The chef should be about **24 pixels wide** and, with the hat, about **36 pixels tall**: a bit taller than the burger.
+
+### 2. The ingredients (the pickups)
+
+Right now you collect fruit, which makes no sense for a burger. They become **burger ingredients**:
+
+| Old | New | File |
 | --- | --- | --- |
-| Burger | 32x32 | about 28x28 |
-| Chef | 32x32 | about 26x28 |
-| Fruit | 32x32 | about 20x20 |
-| Ice, furnace, counter | 32x40 | the full 32x40 |
+| Banana | **Cheese slice** | `ingredients/cheese.png` |
+| Cherry | **Tomato slice** | `ingredients/tomato.png` |
+| Lemon | **Pickle** | `ingredients/pickle.png` |
+| Grape | **Lettuce leaf** | `ingredients/lettuce.png` |
 
-Leaving a few empty pixels around characters and fruit keeps the floor visible between things, so the board reads clearly.
+Canvas **32x32**, the ingredient itself about **20x20**, in the middle of the canvas with its small shadow under it. They must be smaller than the burger: they are things you pick up, not characters. Make the four very different in color and shape, so players can tell them apart at a glance.
 
-## Swapping in new art
+### 3. The burger (the player)
 
-1. Put your PNG files in `art/sprites/`, using the same names and the same number of frames as the files you replace (for example `walk_down/walk_down1.png` to `walk_down8.png`).
-2. From the repo folder, run `python3 tools/build_atlas.py`. It packs everything into the sprite sheet the game uses, and makes the tiles for the level editor.
-3. Open the game and look. That's it.
+The burger stays the hero, but it needs to match the new style and palette. About **28 pixels wide and 28 tall**, on a **32x40** canvas, standing on the bottom.
 
-If an animation needs a different number of frames, or you want to add something new, say so in the pull request and it gets wired up in the code.
+| Animation | Frames | Canvas | Files |
+| --- | --- | --- | --- |
+| Walk towards camera | 8 | 32x40 | `burger/walk_down1.png` ... |
+| Walk away | 8 | 32x40 | `burger/walk_up1.png` ... |
+| Walk to the left | 8 | 32x40 | `burger/walk_side1.png` ... |
+| Stand still, towards camera | 4 | 32x40 | `burger/idle_down1.png` ... |
+| Stand still, away | 4 | 32x40 | `burger/idle_up1.png` ... |
+| Stand still, to the left | 4 | 32x40 | `burger/idle_side1.png` ... |
+| Shoot ice down or up | 8 | 48x48 | `burger/power_down1.png` ... |
+| Shoot ice to the left | 8 | 48x48 | `burger/power_side1.png` ... |
+| Kick ice | 8 | 48x48 | `burger/kick1.png` ... |
+| Caught by a chef | 8 | 48x48 | `burger/caught1.png` ... |
+| Winning dance | 6 | 32x40 | `burger/win1.png` ... |
 
-## A tip on colors
+The 48x48 moves are bigger so there is room for effects. Keep the burger itself in the bottom middle, on the same spot as in the walk frames.
 
-The current art uses colors from all over the place. Picking one small palette for the whole game (Lospec has plenty of free ones) is the fastest way to make it all look like one game.
+### 4. The blocks
+
+All blocks are **32x40**: a 32x32 top and an 8 pixel front, as in the camera picture above. They must be **calmer than the characters**: less contrast, fewer details, so the chefs and the burger stand out.
+
+| Block | What it is | File |
+| --- | --- | --- |
+| **Ice** | Made by the burger. A clear blue ice cube, a bit see through. | `blocks/ice.png` |
+| **Ice breaking** | 5 frames of the cube cracking into pieces, canvas 48x48. | `blocks/ice_break1.png` to `ice_break5.png` |
+| **Stove** | The kitchen walls. A cooking stove with burners on top and an oven door in front. Not too bright, it is a wall. | `blocks/stove.png` |
+| **Counter** | A kitchen counter or table, wood or metal top, a cupboard front. | `blocks/counter.png` |
+
+### 5. The floor
+
+One tile, **32x32**, seen from above, that repeats perfectly when placed next to itself. Kitchen floor tiles work great, for example 2x2 small tiles per cell. Keep it **dark and quiet**, it is the background.
+
+File: `floor/floor.png`
+
+### 6. Small extras (last)
+
+| Thing | Canvas | File |
+| --- | --- | --- |
+| Alert mark over a chef that spots you | 16x16 | `ui/alert.png` |
+| Clock in the corner, 8 frames ticking | 24x24 | `ui/clock1.png` to `clock8.png` |
+| Kitchen table pattern for the menus | 32x32 | `ui/table.png` |
+| Game logo "BAD BURGER" | about 300x200 | `ui/logo.png` |
+
+## The order to work in
+
+Show your work after each step, so we can check it together before you go on:
+
+1. **One chef, walking towards the camera** (8 frames). This sets the style for everything.
+2. **The four ingredients.**
+3. **The burger standing still**, then walking.
+4. **The blocks and the floor.**
+5. **The rest of the chef and burger animations, and the head chef.**
+6. **The extras.**
+
+## Sending your art
+
+Save every sprite as a **PNG with a transparent background**, with exactly the file names above, inside one folder called `new_art`. Send the folder (or a zip), and we put it in the game. If something does not fit a rule here, just ask, rules can change if your idea is better.
